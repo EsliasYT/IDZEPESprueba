@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IDZEPES - Escuela de Gobierno del Zulia | Portal de Noticias</title>
+  
+  <!-- Google Fonts & Lucide Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandViolet: '#4C1D95',
+            brandDarkViolet: '#3B0764',
+            brandLightViolet: '#8B5CF6',
+            brandSurfaceViolet: '#F5F3FF',
+            brandTextDark: '#1E1B4B'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+  <!-- NAVBAR -->
+  <header class="sticky top-0 z-40 bg-white border-b border-gray-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Logo + Nombre -->
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="showNewsView()">
+        <div class="w-12 h-12 bg-brandViolet text-white rounded-xl flex items-center justify-center font-bold font-serif text-lg shadow-md">
+          IDZEPES
+        </div>
+        <div>
+          <h1 class="text-xl font-bold font-serif text-brandTextDark leading-tight">IDZEPES</h1>
+          <p class="text-xs text-brandViolet font-medium">Escuela de Gobierno del Zulia</p>
+        </div>
+      </div>
+
+      <!-- Navegación escritorio -->
+      <nav class="hidden md:flex items-center space-x-8 text-sm font-medium">
+        <a href="#noticias" onclick="showNewsView()" class="text-brandTextDark hover:text-brandViolet transition">Noticias</a>
+        <a href="#comunicados" onclick="showNewsView()" class="text-gray-600 hover:text-brandViolet transition">Comunicados</a>
+        <a href="#publicaciones" onclick="showNewsView()" class="text-gray-600 hover:text-brandViolet transition">Publicaciones</a>
+        
+        <!-- Acceso restringido: discreto, sin etiqueta visible (tooltip al pasar el cursor) -->
+        <button onclick="openAuthModal()" id="navAdminBtn" type="button"
+                title="Acceso restringido" aria-label="Acceso restringido"
+                class="ml-2 p-1.5 rounded-lg text-gray-300 hover:text-brandViolet hover:bg-brandSurfaceViolet transition">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+        </button>
+      </nav>
+
+      <!-- Botón móvil -->
+      <div class="md:hidden flex items-center space-x-2">
+        <button onclick="openAuthModal()" id="navAdminMobileBtn" type="button"
+                title="Acceso restringido" aria-label="Acceso restringido"
+                class="p-1.5 rounded-lg text-gray-300 hover:text-brandViolet hover:bg-brandSurfaceViolet transition">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MARQUEE BARRAS DE NOTICIAS AL MONENTO -->
+  <div class="bg-brandDarkViolet text-white text-xs py-2 px-4 flex items-center space-x-3 overflow-hidden">
+    <span class="bg-brandLightViolet text-white px-2 py-0.5 rounded font-bold uppercase tracking-wider text-[10px] shrink-0">AL MOMENTO</span>
+    <div class="truncate text-purple-100">
+      Escuela de Gobierno del Zulia impulsa nuevas jornadas ideológicas y analíticas para el beneficio del estado.
+    </div>
+  </div>
+
+  <main class="flex-grow">
+    
+    <!-- VISTA PRINCIPAL DE NOTICIAS -->
+    <div id="newsPortalView">
+      
+      <!-- HERO INSTITUCIONAL -->
+      <section class="bg-gradient-to-b from-brandSurfaceViolet to-white py-12 md:py-16 border-b border-purple-50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+          <div class="inline-flex items-center space-x-2 bg-white px-4 py-1.5 rounded-full shadow-sm border border-purple-100 mb-6">
+            <i data-lucide="shield-check" class="w-4 h-4 text-brandViolet"></i>
+            <span class="text-xs font-semibold text-brandViolet uppercase tracking-wider">Órgano de Formación Oficial</span>
+          </div>
+          
+          <h2 class="text-3xl md:text-5xl font-extrabold font-serif text-brandTextDark tracking-tight mb-4">
+            Descolonizador de Estudios Políticos, Económicos y Sociales
+          </h2>
+          
+          <p class="text-gray-600 max-w-2xl mx-auto text-base md:text-lg mb-8 leading-relaxed">
+            Voz oficial para la transformación ideológica, analítica y social de la región zuliana. "Hugo Rafael Chávez Frías".
+          </p>
+
+          <!-- BUSCADOR -->
+          <div class="max-w-xl mx-auto relative">
+            <input type="text" id="searchInput" oninput="renderNews()" placeholder="Buscar noticias, artículos o comunicados..." class="w-full pl-11 pr-4 py-3.5 rounded-xl border border-purple-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-brandViolet focus:border-transparent text-sm">
+            <i data-lucide="search" class="w-5 h-5 text-purple-400 absolute left-4 top-4"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- MISIÓN Y VISIÓN INSTITUCIONALES -->
+      <section class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+        <button
+          type="button"
+          onclick="toggleMissionVision()"
+          aria-expanded="false"
+          aria-controls="missionVisionContent"
+          id="missionVisionToggle"
+          class="w-full flex items-center justify-between bg-white border border-purple-100 rounded-xl px-5 py-4 text-left shadow-sm hover:border-brandViolet transition"
+        >
+          <span class="flex items-center space-x-3">
+            <i data-lucide="landmark" class="w-5 h-5 text-brandViolet"></i>
+            <span class="font-bold text-brandTextDark">Conoce nuestra misión y visión</span>
+          </span>
+          <i data-lucide="chevron-down" class="w-5 h-5 text-brandViolet"></i>
+        </button>
+        <div id="missionVisionContent" class="hidden mt-3 bg-white border border-purple-100 rounded-xl p-6 shadow-sm space-y-6">
+          <div>
+            <h3 class="font-bold font-serif text-brandTextDark mb-2">Misión</h3>
+            <p id="publicMissionText" class="text-sm text-gray-600 leading-relaxed whitespace-pre-line">La información estará disponible próximamente.</p>
+          </div>
+          <div>
+            <h3 class="font-bold font-serif text-brandTextDark mb-2">Visión</h3>
+            <p id="publicVisionText" class="text-sm text-gray-600 leading-relaxed whitespace-pre-line">La información estará disponible próximamente.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN DE SELECCIÓN Y NOTICIAS -->
+      <section id="noticias" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <!-- Filtros de Categoria -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <h3 class="text-2xl font-bold font-serif text-brandTextDark">Últimas Publicaciones</h3>
+          
+          <div class="flex flex-wrap gap-2" id="categoryFilters">
+            <button onclick="setCategory('todos')" class="cat-btn active bg-brandViolet text-white px-4 py-1.5 rounded-lg text-sm font-medium shadow-sm">Todos</button>
+            <button onclick="setCategory('Noticias')" class="cat-btn bg-white border border-gray-200 text-gray-600 px-4 py-1.5 rounded-lg text-sm font-medium hover:border-brandViolet">Noticias</button>
+            <button onclick="setCategory('Comunicados')" class="cat-btn bg-white border border-gray-200 text-gray-600 px-4 py-1.5 rounded-lg text-sm font-medium hover:border-brandViolet">Comunicados</button>
+            <button onclick="setCategory('Artículos')" class="cat-btn bg-white border border-gray-200 text-gray-600 px-4 py-1.5 rounded-lg text-sm font-medium hover:border-brandViolet">Artículos</button>
+          </div>
+        </div>
+
+        <!-- Grilla de Noticias -->
+        <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <!-- Contenido inyectado por JavaScript -->
+        </div>
+
+      </section>
+
+      <!-- PUBLICACIONES E INFORMES DESCARGABLES -->
+      <section id="publicaciones" class="bg-brandSurfaceViolet py-12 border-t border-purple-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="mb-8">
+            <h3 class="text-2xl font-bold font-serif text-brandTextDark">Publicaciones e Informes Institucionales</h3>
+            <p class="text-sm text-gray-600">Documentos oficiales y balances de la gestión de la Escuela de Gobierno.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white p-6 rounded-xl border border-purple-100 shadow-sm flex items-start space-x-4">
+              <div class="p-3 bg-brandSurfaceViolet text-brandViolet rounded-lg shrink-0">
+                <i data-lucide="file-text" class="w-6 h-6"></i>
+              </div>
+              <div class="flex-grow">
+                <h4 class="font-bold text-brandTextDark">Informe Trimestral de Estudios Sociales</h4>
+                <p class="text-xs text-gray-500 mb-3">Publicado en Noviembre 2026 - PDF (2.4 MB)</p>
+                <button onclick="alert('Descargando documento oficial IDZEPES...')" class="text-xs font-semibold text-brandViolet flex items-center space-x-1 hover:underline">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Descargar Documento</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-purple-100 shadow-sm flex items-start space-x-4">
+              <div class="p-3 bg-brandSurfaceViolet text-brandViolet rounded-lg shrink-0">
+                <i data-lucide="book-open" class="w-6 h-6"></i>
+              </div>
+              <div class="flex-grow">
+                <h4 class="font-bold text-brandTextDark">Compendio de Formación Político-Ideológica</h4>
+                <p class="text-xs text-gray-500 mb-3">Edición 2026 - PDF (5.1 MB)</p>
+                <button onclick="alert('Descargando documento oficial IDZEPES...')" class="text-xs font-semibold text-brandViolet flex items-center space-x-1 hover:underline">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Descargar Documento</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- PANEL DE ADMINISTRACIÓN (SOLO AUTORIZADOS) -->
+    <div id="adminDashboardView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-4 border-b border-gray-200">
+        <div>
+          <span class="bg-purple-100 text-brandViolet text-xs font-bold px-2.5 py-1 rounded-md uppercase">Acceso Privado</span>
+          <h2 class="text-3xl font-bold font-serif text-brandTextDark mt-2">Panel de Administración de Noticias</h2>
+        </div>
+        <div class="flex items-center space-x-3">
+          <button onclick="showNewsView()" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-100">
+            Ver Sitio Público
+          </button>
+          <button onclick="logoutAdmin()" class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700">
+            Cerrar Sesión
+          </button>
+        </div>
+      </div>
+
+      <section class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm mb-8">
+        <h3 class="text-lg font-bold text-brandTextDark mb-4">Editar Misión y Visión</h3>
+        <form onsubmit="handleSaveMissionVision(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="missionInput" class="block text-xs font-semibold text-gray-700 uppercase mb-1">Misión</label>
+            <textarea id="missionInput" rows="5" placeholder="Escribe aquí la misión institucional..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brandViolet focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label for="visionInput" class="block text-xs font-semibold text-gray-700 uppercase mb-1">Visión</label>
+            <textarea id="visionInput" rows="5" placeholder="Escribe aquí la visión institucional..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brandViolet focus:outline-none"></textarea>
+          </div>
+          <div class="md:col-span-2 flex justify-end">
+            <button type="submit" class="bg-brandViolet text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-brandDarkViolet transition">
+              Guardar Misión y Visión
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Formulario para agregar / editar noticia -->
+        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm h-fit">
+          <h3 class="text-lg font-bold text-brandTextDark mb-4 flex items-center space-x-2" id="formTitle">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-brandViolet"></i>
+            <span>Publicar Nueva Noticia</span>
+          </h3>
+
+          <form id="newsForm" onsubmit="handleSaveNews(event)" class="space-y-4">
+            <input type="hidden" id="newsId">
+            
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Título de la Noticia</label>
+              <input type="text" id="newsTitleInput" required placeholder="Ej: Inauguración de nuevo centro..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brandViolet focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Categoría</label>
+              <select id="newsCategoryInput" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brandViolet focus:outline-none">
+                <option value="Noticias">Noticias</option>
+                <option value="Comunicados">Comunicados</option>
+                <option value="Artículos">Artículos</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">URL de Imagen (Unsplash u otra)</label>
+              <input type="url" id="newsImageInput" required placeholder="https://images.unsplash.com/..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brandViolet focus:outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Resumen Corto</label>
+              <textarea id="newsExcerptInput" required rows="2" placeholder="Breve introducción para la vista previa..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brandViolet focus:outline-none"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Contenido Completo</label>
+              <textarea id="newsContentInput" required rows="5" placeholder="Texto completo de la publicación..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brandViolet focus:outline-none"></textarea>
+            </div>
+
+            <div class="flex items-center space-x-2 pt-2">
+              <button type="submit" class="flex-1 bg-brandViolet text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-brandDarkViolet transition">
+                Guardar Noticia
+              </button>
+              <button type="button" onclick="resetForm()" class="px-3 py-2.5 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200">
+                Limpiar
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tabla/Lista de noticias existentes -->
+        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+          <h3 class="text-lg font-bold text-brandTextDark mb-4">Noticias Publicadas en el Sistema</h3>
+          
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="border-b border-gray-200 text-xs text-gray-500 uppercase bg-gray-50">
+                  <th class="py-3 px-4">Noticia</th>
+                  <th class="py-3 px-4">Categoría</th>
+                  <th class="py-3 px-4">Fecha</th>
+                  <th class="py-3 px-4 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="adminNewsTable" class="divide-y divide-gray-100">
+                <!-- Inyectado mediante JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- MODAL VER NOTICIA COMPLETA -->
+  <div id="readModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
+      <button onclick="closeReadModal()" class="absolute top-4 right-4 bg-white/80 p-2 rounded-full text-gray-700 hover:bg-white shadow">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <img id="modalImage" src="" alt="Noticia" class="w-full h-64 md:h-80 object-cover">
+
+      <div class="p-6 md:p-8">
+        <div class="flex items-center space-x-3 mb-4">
+          <span id="modalCategory" class="bg-brandSurfaceViolet text-brandViolet text-xs font-bold px-3 py-1 rounded-full uppercase"></span>
+          <span id="modalDate" class="text-xs text-gray-500"></span>
+        </div>
+
+        <h2 id="modalTitle" class="text-2xl md:text-3xl font-bold font-serif text-brandTextDark mb-4"></h2>
+        
+        <div id="modalContent" class="text-gray-700 text-sm md:text-base leading-relaxed space-y-4 border-t border-gray-100 pt-4">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LOGIN ADMIN -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 bg-brandSurfaceViolet text-brandViolet rounded-full flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="lock" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-xl font-bold font-serif text-brandTextDark">Acceso Restringido</h3>
+        <p class="text-xs text-gray-500 mt-1">Ingresa tus credenciales para administrar las noticias</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Usuario</label>
+          <input type="text" id="usernameInput" required autocomplete="username" placeholder="Usuario" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brandViolet focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">Contraseña</label>
+          <input type="password" id="passwordInput" required autocomplete="current-password" placeholder="••••••" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-brandViolet focus:outline-none">
+        </div>
+
+        <p id="loginError" class="text-xs text-red-600 hidden font-medium text-center">Usuario o contraseña incorrectos</p>
+
+        <button type="submit" class="w-full bg-brandViolet text-white py-2.5 rounded-lg text-sm font-semibold hover:bg-brandDarkViolet transition">
+          Iniciar Sesión
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOOTER INSTITUCIONAL -->
+  <footer class="bg-brandDarkViolet text-white border-t border-purple-900 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-white text-brandViolet font-serif font-bold rounded-lg flex items-center justify-center">
+            ID
+          </div>
+          <div>
+            <p class="font-serif font-bold text-base">Escuela de Gobierno del Zulia - IDZEPES</p>
+            <p class="text-xs text-purple-300">"Hugo Rafael Chávez Frías"</p>
+          </div>
+        </div>
+
+        <p class="text-xs text-purple-300 text-center md:text-right">
+          &copy; 2026 IDZEPES - Todos los derechos reservados.<br>
+          Estado Zulia, República Bolivariana de Venezuela.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT LÓGICA COMPLETA DE JS Y PERSISTENCIA DE DATOS -->
+  <script>
+    // Noticias Iniciales por Defecto
+    const initialNews = [
+      {
+        id: '1',
+        title: 'Inauguración de Nuevo Centro Tecnológico Zuliano',
+        category: 'Noticias',
+        date: '07 Nov 2026',
+        image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=80',
+        excerpt: 'El nuevo centro cuenta con laboratorios de última generación para la investigación política y social.',
+        content: 'La Escuela de Gobierno del Zulia (IDZEPES) inauguró formalmente un nuevo espacio equipado con computadoras e infraestructura de red avanzada para impulsar las investigaciones analíticas regionales y ofrecer talleres intensivos a los servidores públicos.'
+      },
+      {
+        id: '2',
+        title: 'Comunicado Oficial: Nuevas Directrices de Estudios Regionales',
+        category: 'Comunicados',
+        date: '05 Nov 2026',
+        image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80',
+        excerpt: 'Se establecen los nuevos parámetros metodológicos para los proyectos de descolonización social.',
+        content: 'La junta directiva de IDZEPES emite el comunicado general donde se especifican los ejes analíticos para el periodo 2026-2027, profundizando el estudio de la economía local y la soberanía del estado Zulia.'
+      },
+      {
+        id: '3',
+        title: 'Avance del Plan Analítico de Formación Popular',
+        category: 'Artículos',
+        date: '02 Nov 2026',
+        image: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80',
+        excerpt: 'Un análisis sobre los logros alcanzados durante las asambleas territoriales en Maracaibo y San Francisco.',
+        content: 'Durante las últimas semanas se realizaron más de 20 mesas de trabajo en diferentes municipios del estado Zulia, promoviendo el debate plural y la construcción conjunta de estrategias de gobierno.'
+      }
+    ];
+
+    // Estado de la Aplicación
+    let newsList = JSON.parse(localStorage.getItem('idzepes_news')) || initialNews;
+    let missionText = localStorage.getItem('idzepes_mission') || '';
+    let visionText = localStorage.getItem('idzepes_vision') || '';
+    let currentCategory = 'todos';
+    let isAdminLoggedIn = localStorage.getItem('idzepes_admin_logged') === 'true';
+
+    // Guardar en LocalStorage
+    function saveToStorage() {
+      localStorage.setItem('idzepes_news', JSON.stringify(newsList));
+    }
+
+    // Inicialización
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderNews();
+      renderMissionVision();
+      updateAdminNavState();
+    });
+
+    // Cambiar categoria activa
+    function setCategory(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.classList.remove('bg-brandViolet', 'text-white', 'shadow-sm');
+        btn.classList.add('bg-white', 'border', 'border-gray-200', 'text-gray-600');
+      });
+      event.target.classList.add('bg-brandViolet', 'text-white', 'shadow-sm');
+      event.target.classList.remove('bg-white', 'border', 'border-gray-200', 'text-gray-600');
+      renderNews();
+    }
+
+    // Renderizar Noticias en el Portal
+    function renderNews() {
+      const grid = document.getElementById('newsGrid');
+      const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+      
+      grid.innerHTML = '';
+
+      const filtered = newsList.filter(item => {
+        const matchesCategory = currentCategory === 'todos' || item.category === currentCategory;
+        const matchesSearch = item.title.toLowerCase().includes(searchQuery) || item.excerpt.toLowerCase().includes(searchQuery);
+        return matchesCategory && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-12 text-gray-500">
+            <i data-lucide="file-x" class="w-12 h-12 mx-auto mb-3 text-purple-300"></i>
+            <p>No se encontraron publicaciones en esta sección.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden flex flex-col hover:shadow-md transition';
+        card.innerHTML = `
+          <img src="${item.image}" alt="${item.title}" class="w-full h-48 object-cover">
+          <div class="p-6 flex flex-col flex-grow">
+            <div class="flex items-center justify-between mb-3">
+              <span class="bg-brandSurfaceViolet text-brandViolet text-xs font-bold px-2.5 py-0.5 rounded-md uppercase">${item.category}</span>
+              <span class="text-xs text-gray-400 font-medium">${item.date}</span>
+            </div>
+            <h4 class="text-lg font-bold font-serif text-brandTextDark mb-2 leading-snug">${item.title}</h4>
+            <p class="text-xs text-gray-600 flex-grow mb-4 leading-relaxed">${item.excerpt}</p>
+            <button onclick="openReadModal('${item.id}')" class="text-xs font-bold text-brandViolet flex items-center space-x-1 hover:underline mt-auto">
+              <span>Leer publicación completa</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    // Modal de Lectura de Noticia
+    function openReadModal(id) {
+      const item = newsList.find(n => n.id === id);
+      if (!item) return;
+
+      document.getElementById('modalImage').src = item.image;
+      document.getElementById('modalCategory').innerText = item.category;
+      document.getElementById('modalDate').innerText = item.date;
+      document.getElementById('modalTitle').innerText = item.title;
+      document.getElementById('modalContent').innerText = item.content;
+
+      document.getElementById('readModal').classList.remove('hidden');
+    }
+
+    function closeReadModal() {
+      document.getElementById('readModal').classList.add('hidden');
+    }
+
+    // Modal de Autenticación
+    function openAuthModal() {
+      if (isAdminLoggedIn) {
+        showAdminView();
+      } else {
+        document.getElementById('authModal').classList.remove('hidden');
+      }
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+      document.getElementById('loginError').classList.add('hidden');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('usernameInput').value;
+      const pass = document.getElementById('passwordInput').value;
+
+      if (user === 'admin' && pass === '1234') {
+        isAdminLoggedIn = true;
+        localStorage.setItem('idzepes_admin_logged', 'true');
+        closeAuthModal();
+        updateAdminNavState();
+        showAdminView();
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      localStorage.setItem('idzepes_admin_logged', 'false');
+      updateAdminNavState();
+      showNewsView();
+    }
+
+    function updateAdminNavState() {
+      const desktopBtn = document.getElementById('navAdminBtn');
+      const mobileBtn = document.getElementById('navAdminMobileBtn');
+
+      [desktopBtn, mobileBtn].forEach(btn => {
+        if (!btn) return;
+        const active = isAdminLoggedIn;
+        btn.classList.toggle('text-brandViolet', active);
+        btn.classList.toggle('bg-brandSurfaceViolet', active);
+        btn.classList.toggle('text-gray-300', !active);
+        btn.title = active ? 'Panel de Administración' : 'Acceso restringido';
+        btn.setAttribute('aria-label', btn.title);
+      });
+    }
+
+    // Navegación entre Vistas
+    function showNewsView() {
+      document.getElementById('newsPortalView').classList.remove('hidden');
+      document.getElementById('adminDashboardView').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showAdminView() {
+      document.getElementById('newsPortalView').classList.add('hidden');
+      document.getElementById('adminDashboardView').classList.remove('hidden');
+      document.getElementById('missionInput').value = missionText;
+      document.getElementById('visionInput').value = visionText;
+      renderAdminTable();
+    }
+
+    function renderMissionVision() {
+      document.getElementById('publicMissionText').innerText = missionText || 'La información estará disponible próximamente.';
+      document.getElementById('publicVisionText').innerText = visionText || 'La información estará disponible próximamente.';
+    }
+
+    function toggleMissionVision() {
+      const content = document.getElementById('missionVisionContent');
+      const toggle = document.getElementById('missionVisionToggle');
+      const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+      content.classList.toggle('hidden', isExpanded);
+      toggle.setAttribute('aria-expanded', String(!isExpanded));
+    }
+
+    function handleSaveMissionVision(e) {
+      e.preventDefault();
+      missionText = document.getElementById('missionInput').value.trim();
+      visionText = document.getElementById('visionInput').value.trim();
+      localStorage.setItem('idzepes_mission', missionText);
+      localStorage.setItem('idzepes_vision', visionText);
+      renderMissionVision();
+      alert('¡Misión y visión guardadas con éxito!');
+    }
+
+    // Renderizar Tabla Admin
+    function renderAdminTable() {
+      const tbody = document.getElementById('adminNewsTable');
+      tbody.innerHTML = '';
+
+      newsList.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gray-50';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-semibold text-gray-800">${item.title}</td>
+          <td class="py-3 px-4"><span class="bg-purple-100 text-brandViolet text-xs px-2 py-0.5 rounded font-bold">${item.category}</span></td>
+          <td class="py-3 px-4 text-xs text-gray-500">${item.date}</td>
+          <td class="py-3 px-4 text-right space-x-2">
+            <button onclick="editNews('${item.id}')" class="p-1.5 bg-blue-50 text-blue-600 rounded hover:bg-blue-100">
+              <i data-lucide="edit" class="w-4 h-4"></i>
+            </button>
+            <button onclick="deleteNews('${item.id}')" class="p-1.5 bg-red-50 text-red-600 rounded hover:bg-red-100">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      lucide.createIcons();
+    }
+
+    // Guardar / Crear / Editar Noticia
+    function handleSaveNews(e) {
+      e.preventDefault();
+      
+      const id = document.getElementById('newsId').value;
+      const title = document.getElementById('newsTitleInput').value;
+      const category = document.getElementById('newsCategoryInput').value;
+      const image = document.getElementById('newsImageInput').value;
+      const excerpt = document.getElementById('newsExcerptInput').value;
+      const content = document.getElementById('newsContentInput').value;
+
+      if (id) {
+        // Editar existente
+        const index = newsList.findIndex(n => n.id === id);
+        if (index !== -1) {
+          newsList[index] = { ...newsList[index], title, category, image, excerpt, content };
+        }
+      } else {
+        // Crear nueva
+        const newObj = {
+          id: Date.now().toString(),
+          title,
+          category,
+          date: '08 Nov 2026',
+          image,
+          excerpt,
+          content
+        };
+        newsList.unshift(newObj);
+      }
+
+      saveToStorage();
+      resetForm();
+      renderAdminTable();
+      renderNews();
+      alert('¡Noticia guardada con éxito!');
+    }
+
+    function editNews(id) {
+      const item = newsList.find(n => n.id === id);
+      if (!item) return;
+
+      document.getElementById('newsId').value = item.id;
+      document.getElementById('newsTitleInput').value = item.title;
+      document.getElementById('newsCategoryInput').value = item.category;
+      document.getElementById('newsImageInput').value = item.image;
+      document.getElementById('newsExcerptInput').value = item.excerpt;
+      document.getElementById('newsContentInput').value = item.content;
+
+      document.getElementById('formTitle').innerText = 'Editar Noticia';
+    }
+
+    function deleteNews(id) {
+      if (confirm('¿Estás seguro de que deseas eliminar esta noticia?')) {
+        newsList = newsList.filter(n => n.id !== id);
+        saveToStorage();
+        renderAdminTable();
+        renderNews();
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('newsForm').reset();
+      document.getElementById('newsId').value = '';
+      document.getElementById('formTitle').innerText = 'Publicar Nueva Noticia';
+    }
+  </script>
+</body>
+</html>
